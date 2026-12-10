@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOxCast — Улаанбаатарын агаарын чанар ба NO₂ таамаглал</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+</head>
+<body>
+
+<nav class="sitenav">
+  <div class="wrap sitenav-inner">
+    <a class="brand" href="#now">
+      <span class="dot"></span>
+      <div>
+        <div class="brand-title">NOxCast</div>
+        <div class="brand-sub">Улаанбаатарын агаарын чанар · NO₂ таамаглал</div>
+      </div>
+    </a>
+    <div class="navlinks">
+      <a href="#now">Одоо</a>
+      <a href="#health">Зөвлөмж</a>
+      <a href="#research">Судалгаа</a>
+      <a href="#models">Загварууд</a>
+      <a href="#about">Тухай</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- ===================== ОДОО ===================== -->
+  <section id="now">
+    <div class="topbar">
+      <div class="updated-badge" id="updatedBadge">Ачааллаж байна…</div>
+    </div>
+
+    <div class="hero" id="hero">
+      <div class="hero-aqi-circle" id="heroCircle">
+        <div class="num" id="heroNum">—</div>
+        <div class="lbl">AQI</div>
+      </div>
+      <div class="hero-info">
+        <h1>Хотын дундаж агаарын чанар</h1>
+        <span class="cat" id="heroCat">—</span>
+        <div class="meta" id="heroMeta"></div>
+      </div>
+    </div>
+
+    <div class="legend-row" id="legendRow"></div>
+
+    <div class="section-head">
+      <h2>Станцын байршил ба одоогийн төлөв</h2>
+      <div class="hint">Станц дээр дарж дэлгэрэнгүй түүх, 30 хоногийн таамаглалыг харна уу</div>
+    </div>
+    <div class="main-grid">
+      <div id="map"></div>
+      <div class="station-list" id="stationList"></div>
+    </div>
+
+    <div class="detail-panel" id="detailPanel">
+      <div class="empty-state">Дэлгэрэнгүй мэдээлэл харахын тулд станц сонгоно уу.</div>
+    </div>
+  </section>
+
+  <!-- ===================== ЗӨВЛӨМЖ ===================== -->
+  <section id="health" class="block">
+    <div class="section-head">
+      <h2>Эрүүл мэндийн зөвлөмж</h2>
+      <div class="hint" id="healthHint">Хотын дундаж AQI-д тулгуурласан</div>
+    </div>
+    <div class="health-grid" id="healthGrid"></div>
+  </section>
+
+  <!-- ===================== СУДАЛГАА ===================== -->
+  <section id="research" class="block">
+    <div class="block-title">
+      <span class="eyebrow">Бакалаврын дипломын ажил</span>
+      <h2>Судалгаа: NO₂-ийг машин сургалтаар таамаглах нь</h2>
+      <p class="lead">Улаанбаатарын хяналтын харуулуудын 2020–2026 оны хэмжилт дээр мэдрэлийн сүлжээ (NN) болон XGBoost загваруудыг сургаж, маргаашийн NO₂-ийн хоногийн дундажийг таамагласан.</p>
+    </div>
+
+    <div class="kpi-row" id="kpiRow"></div>
+
+    <h3 class="sub-head">Ажлын дараалал</h3>
+    <ol class="pipeline">
+      <li><b>1. Дата цуглуулах</b><span>2020–2026 оны цагийн .xlsx файлууд, 16 харуул</span></li>
+      <li><b>2. Цэвэрлэх, нэгтгэх</b><span>Харуулын код нэгтгэх, хоногийн дундаж</span></li>
+      <li><b>3. Хоосон утга нөхөх</b><span>KNN Imputer, k = 5</span></li>
+      <li><b>4. Feature engineering</b><span>lag1/3/7, rolling7, сарын дундаж, sin/cos</span></li>
+      <li><b>5. Загвар сургах</b><span>3 мэдрэлийн сүлжээ, XGBoost</span></li>
+      <li><b>6. Таамаглал, вэб</b><span>30 хоногийн таамаглал, энэ сайт</span></li>
+    </ol>
+
+    <div class="card-grid">
+      <div class="card">
+        <h3>NO₂-ийн жилийн дундаж</h3>
+        <p class="note">Бүх харуулын хоногийн дундажаас. Өвөл = 11–2 сар, зун = 6–8 сар.</p>
+        <div class="chart-wrap"><canvas id="chYearly"></canvas></div>
+        <p class="note" id="yearlyNote2026"></p>
+      </div>
+      <div class="card">
+        <h3>Улирлын хэв маяг: сар бүрийн NO₂</h3>
+        <p class="note">Өвлийн халаалтын улиралд NO₂ зунаас ~2.5 дахин өндөр.</p>
+        <div class="chart-wrap"><canvas id="chMonthly"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>KNN Imputer: k утгын сонголт</h3>
+        <p class="note">Validation MAE (µg/m³) — бага нь сайн. k = 5 хамгийн оновчтой.</p>
+        <div class="chart-wrap"><canvas id="chKnn"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Feature engineering-ийн нөлөө</h3>
+        <p class="note">Feature нэмэх тусам MAE (µg/m³) хэрхэн буурсан. Сарын дундаж хамгийн их нөлөөтэй.</p>
+        <div class="chart-wrap"><canvas id="chFe"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ЗАГВАРУУД ===================== -->
+  <section id="models" class="block">
+    <div class="section-head">
+      <h2>Загваруудын харьцуулалт</h2>
+      <div class="hint">Нэг ижил test set дээр</div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <h3>Алдаа: MAE ба RMSE (µg/m³)</h3>
+        <p class="note">Бага нь сайн. XGBoost хамгийн бага алдаатай.</p>
+        <div class="chart-wrap"><canvas id="chModels"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>XGBoost: аль feature хамгийн чухал вэ</h3>
+        <p class="note">Өчигдрийн NO₂ (lag1) хамгийн их нөлөөтэй.</p>
+        <div class="chart-wrap"><canvas id="chImportance"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card wide">
+      <h3>100 айл харуул: бодит NO₂ ба таамаглал</h3>
+      <p class="note">2026.03.15–05.16, хоногийн дундаж (µg/m³). 03/28–04/16 хооронд хэмжилт байхгүй.</p>
+      <div class="chart-wrap tall"><canvas id="chSample"></canvas></div>
+    </div>
+
+    <div class="card wide">
+      <h3>Загваруудын бүтэц</h3>
+      <div class="table-wrap"><table class="arch" id="archTable"></table></div>
+    </div>
+  </section>
+
+  <!-- ===================== ТУХАЙ ===================== -->
+  <section id="about" class="block">
+    <div class="about card wide">
+      <div>
+        <span class="eyebrow">Дипломын ажил</span>
+        <h2 id="aboutTitle">—</h2>
+        <p class="about-school" id="aboutSchool"></p>
+      </div>
+      <dl class="about-dl" id="aboutDl"></dl>
+    </div>
+  </section>
+
+  <div class="footer-note" id="footerNote"></div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
+<script src="data/data.js"></script>
+<script src="data/research.js"></script>
+<script src="js/app.js"></script>
+<script src="js/research.js"></script>
+</body>
+</html>

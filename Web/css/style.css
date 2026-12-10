@@ -1,0 +1,255 @@
+/* Улаанбаатар агаарын чанарын самбар — iqair.com / aqicn.org маягийн UI */
+
+:root {
+  color-scheme: light;
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --surface-2: #f2f1ed;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #898781;
+  --border: rgba(11, 11, 11, 0.10);
+  --gridline: #e1e0d9;
+  --series-1: #2a78d6;   /* түүхэн (actual) шугам */
+  --series-2: #eb6834;   /* таамаглал (forecast) шугам */
+  --shadow: 0 1px 2px rgba(11,11,11,0.06), 0 8px 24px -12px rgba(11,11,11,0.18);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --surface-2: #232322;
+    --text-primary: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #898781;
+    --border: rgba(255,255,255,0.10);
+    --gridline: #2c2c2a;
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px -12px rgba(0,0,0,0.6);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d;
+  --surface: #1a1a19;
+  --surface-2: #232322;
+  --text-primary: #ffffff;
+  --text-secondary: #c3c2b7;
+  --text-muted: #898781;
+  --border: rgba(255,255,255,0.10);
+  --gridline: #2c2c2a;
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px -12px rgba(0,0,0,0.6);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+body { padding: 0 16px 64px; }
+a { color: inherit; }
+h1, h2, h3 { font-weight: 650; margin: 0; }
+p { margin: 0; }
+
+.wrap { max-width: 1180px; margin: 0 auto; }
+
+/* ---------- Header ---------- */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 18px 0 8px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand .dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--series-1);
+}
+.brand-title { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.brand-sub { font-size: 12px; color: var(--text-muted); }
+.updated-badge {
+  font-size: 12px; color: var(--text-secondary);
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 999px; padding: 6px 12px;
+}
+
+/* ---------- Hero city AQI ---------- */
+.hero {
+  display: grid; grid-template-columns: auto 1fr; gap: 22px;
+  align-items: center;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+  padding: 22px 24px; margin: 14px 0 22px; box-shadow: var(--shadow);
+}
+.hero-aqi-circle {
+  width: 108px; height: 108px; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: #fff; flex-shrink: 0;
+}
+.hero-aqi-circle .num { font-size: 34px; font-weight: 750; line-height: 1; font-variant-numeric: proportional-nums; }
+.hero-aqi-circle .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.92; margin-top: 2px; }
+.hero-info h1 { font-size: 22px; }
+.hero-info .cat {
+  display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 650;
+  padding: 3px 10px; border-radius: 999px; color: #fff;
+}
+.hero-info .meta { margin-top: 10px; font-size: 13px; color: var(--text-secondary); display: flex; gap: 18px; flex-wrap: wrap; }
+.hero-info .meta b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+
+/* ---------- Section headers ---------- */
+.section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 30px 0 12px; gap: 10px; flex-wrap: wrap; }
+.section-head h2 { font-size: 16px; }
+.section-head .hint { font-size: 12px; color: var(--text-muted); }
+
+.legend-row { display: flex; gap: 14px; flex-wrap: wrap; margin: 6px 0 4px; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-secondary); }
+.legend-swatch { width: 10px; height: 10px; border-radius: 3px; }
+
+/* ---------- Layout: map + list ---------- */
+.main-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; }
+@media (max-width: 860px) { .main-grid { grid-template-columns: 1fr; } }
+
+#map {
+  height: 460px; border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+.leaflet-popup-content-wrapper { background: var(--surface); color: var(--text-primary); border-radius: 10px; }
+.leaflet-popup-tip { background: var(--surface); }
+
+.station-list {
+  display: flex; flex-direction: column; gap: 8px;
+  max-height: 460px; overflow-y: auto; padding-right: 4px;
+}
+.station-card {
+  display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 12px; cursor: pointer; text-align: left; width: 100%;
+  font: inherit; color: inherit;
+}
+.station-card:hover, .station-card.active { border-color: var(--series-1); box-shadow: var(--shadow); }
+.station-badge {
+  width: 40px; height: 40px; border-radius: 10px; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.station-name { font-size: 13.5px; font-weight: 600; }
+.station-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+.station-cat { font-size: 11px; font-weight: 650; text-align: right; }
+
+/* ---------- Detail panel ---------- */
+.detail-panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+  padding: 20px 22px; margin-top: 20px; box-shadow: var(--shadow);
+}
+.detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+.detail-head h2 { font-size: 19px; }
+.detail-head .sub { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }
+.detail-aqi { display: flex; align-items: center; gap: 10px; }
+.detail-aqi .num { font-size: 30px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.detail-aqi .tag { font-size: 12px; font-weight: 650; padding: 3px 10px; border-radius: 999px; color: #fff; }
+
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 10px; margin: 18px 0 4px; }
+.stat-tile { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+.stat-tile .v { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat-tile .k { font-size: 10.5px; color: var(--text-muted); letter-spacing: 0.02em; margin-top: 2px; }
+
+.chart-box { margin-top: 20px; }
+.chart-box h3 { font-size: 13px; color: var(--text-secondary); font-weight: 650; margin-bottom: 8px; }
+.chart-legend { display: flex; gap: 16px; margin-bottom: 6px; }
+.chart-legend .item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+.chart-legend .swatch { width: 14px; height: 3px; border-radius: 2px; }
+canvas { max-width: 100%; }
+
+.footer-note {
+  margin-top: 34px; font-size: 11.5px; color: var(--text-muted); line-height: 1.6;
+  border-top: 1px solid var(--border); padding-top: 14px;
+}
+
+.empty-state { color: var(--text-muted); font-size: 13px; padding: 30px; text-align: center; }
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 8px; }
+
+/* ================= NOxCast: навигаци, зөвлөмж, судалгааны хэсэг ================= */
+:root { --series-3: #1baa7c; --series-4: #9a5fd0; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { padding: 0 0 64px; }
+.wrap { padding: 0 16px; }
+
+.sitenav {
+  position: sticky; top: 0; z-index: 1100;
+  background: color-mix(in srgb, var(--page) 88%, transparent);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+}
+.sitenav-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+.sitenav .brand { text-decoration: none; }
+.navlinks { display: flex; gap: 4px; flex-wrap: wrap; }
+.navlinks a {
+  text-decoration: none; font-size: 13px; color: var(--text-secondary);
+  padding: 6px 12px; border-radius: 999px;
+}
+.navlinks a:hover { background: var(--surface-2); color: var(--text-primary); }
+#now .topbar { justify-content: flex-end; padding-top: 14px; }
+
+.block { margin-top: 48px; }
+.block-title { max-width: 760px; margin-bottom: 18px; }
+.block-title h2, .about h2 { font-size: 24px; letter-spacing: -0.01em; margin-top: 4px; }
+.eyebrow { font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.08em; color: var(--series-1); }
+.lead { margin-top: 8px; font-size: 14.5px; line-height: 1.6; color: var(--text-secondary); }
+.sub-head { font-size: 14px; margin: 26px 0 10px; }
+.note { font-size: 12px; color: var(--text-muted); margin: 2px 0 10px; line-height: 1.5; }
+
+/* Эрүүл мэндийн зөвлөмж */
+.health-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.health-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+  border-radius: 12px; padding: 14px;
+}
+.health-k { font-size: 11.5px; color: var(--text-muted); }
+.health-v { font-size: 13.5px; font-weight: 600; margin-top: 2px; }
+
+/* KPI */
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+.kpi-n { font-size: 26px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.kpi-k { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* Ажлын дараалал */
+.pipeline { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; counter-reset: none; }
+.pipeline li {
+  position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 4px;
+}
+.pipeline li b { font-size: 13px; }
+.pipeline li span { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+.pipeline li:not(:last-child)::after {
+  content: "→"; position: absolute; right: -10px; top: 50%; transform: translateY(-50%);
+  color: var(--text-muted); font-size: 13px; background: var(--page); line-height: 1; z-index: 1;
+}
+
+/* Картууд, графикууд */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; margin-top: 18px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; box-shadow: var(--shadow); min-width: 0; }
+.card.wide { margin-top: 16px; }
+.card h3 { font-size: 14px; }
+.chart-wrap { position: relative; height: 260px; }
+.chart-wrap.tall { height: 320px; }
+
+.table-wrap { overflow-x: auto; margin-top: 10px; }
+table.arch { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+table.arch th, table.arch td { padding: 8px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+table.arch thead th { color: var(--text-muted); font-weight: 650; }
+table.arch tbody th { color: var(--text-secondary); font-weight: 600; }
+table.arch td:last-child, table.arch thead th:last-child { background: color-mix(in srgb, var(--series-1) 8%, transparent); }
+
+/* Тухай */
+.about { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: center; }
+@media (max-width: 760px) { .about { grid-template-columns: 1fr; } }
+.about-school { margin-top: 8px; font-size: 13px; color: var(--text-secondary); }
+.about-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 13px; }
+.about-dl dt { color: var(--text-muted); }
+.about-dl dd { margin: 0; font-weight: 600; }
