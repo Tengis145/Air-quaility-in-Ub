@@ -18,7 +18,7 @@
 
   if (!DATA) {
     document.getElementById("stationList").innerHTML =
-      '<div class="empty-state">Дата олдсонгүй. Эхлээд Jupyter notebook-оос no2_pipeline.export_web_json()-ийг ажиллуулж, data/data.js файлыг үүсгэнэ үү.</div>';
+      '<div class="empty-state">Өгөгдөл олдсонгүй. Эхлээд Jupyter notebook-оос no2_pipeline.export_web_json()-ийг ажиллуулж, data/data.js файлыг үүсгэнэ үү.</div>';
     return;
   }
 
@@ -51,7 +51,7 @@
 
   // ---------------------------------------------------------------- header
   document.getElementById("updatedBadge").textContent =
-    "Сүлжээний хамгийн сүүлийн идэвхтэй унших огноо: " + fmtDate(DATA.meta.last_data_date);
+    "Ажиглалтын хугацаа: " + fmtDate(DATA.meta.last_data_date);
 
   const heroCircle = document.getElementById("heroCircle");
   heroCircle.style.background = DATA.meta.city_color;
@@ -63,10 +63,10 @@
   const staleCount = DATA.stations.filter(s => s.is_stale).length;
   // Загварын алдааг (MAE) «Загварууд» хэсэгт дипломын үр дүнгээр харуулна.
   document.getElementById("heroMeta").innerHTML = `
-    <span>Хяналтын станц: <b>${DATA.meta.n_stations}</b></span>
+    <span>Хяналтын харуул: <b>${DATA.meta.n_stations}</b></span>
     <span>Шинэ мэдээлэлтэй: <b>${DATA.stations.length - staleCount}</b></span>
     <span>Хуучирсан (&gt;3 хоног): <b>${staleCount}</b></span>
-    <span>Хотын дундажийг зөвхөн шинэ мэдээлэлтэй станцуудаар тооцсон</span>
+    <span>Хотын дундажийг зөвхөн шинэ мэдээлэлтэй харуулаар тооцсон</span>
   `;
 
   // ---------------------------------------------------------------- legend
@@ -76,19 +76,21 @@
       `<span class="legend-item"><span class="legend-swatch" style="background:${l.color}"></span>${l.label}</span>`
     ).join("") +
     `<span class="legend-item"><span class="legend-swatch" style="background:${STALE_COLOR}"></span>Хуучирсан мэдээлэл</span>` +
-    (nApprox ? `<span class="legend-item">Тасархай ирмэгтэй цэг = байршил ойролцоо (${nApprox} станц)</span>` : "");
+    (nApprox ? `<span class="legend-item">Тасархай ирмэгтэй цэг = байршил ойролцоо (${nApprox} харуул)</span>` : "");
 
   // ---------------------------------------------------------------- footer
   document.getElementById("footerNote").innerHTML = `
-    Эх сурвалж: Улаанбаатар хотын агаарын чанарын хяналтын сүлжээ (ЦУОШГ / НАОБТГ), 2020–2026 оны цагийн дата.
-    AQI нь US EPA-ийн breakpoint-д үндэслэн NO₂, SO₂, CO, PM2.5, PM10-ийн sub-index-үүдээс хамгийн ихийг сонгож тооцсон.
-    NO₂-ийн 30 хоногийн таамаглалыг XGBoost загвар (lag/rolling feature + сарын цаг уурын климатологи) ашиглан
-    станц тус бүрээр алхам алхмаар (recursive) гаргасан болно — энэ бол чиг хандлагын ойролцоо тооцоо тул бодит
+    Эх сурвалж: Улаанбаатар хотын агаарын чанарын хяналтын сүлжээ (ЦУОШГ / НАОБТГ), 2020–2026 оны цаг тутмын өгөгдөл.
+    Агаарын чанарын индексийг (AQI) АНУ-ын Байгаль орчныг хамгаалах агентлагийн (US EPA) босго утгад (breakpoint) үндэслэн
+    азотын давхар исэл (NO₂), хүхэрлэг хий (SO₂), нүүрстөрөгчийн дутуу исэл (CO), нарийн ба том ширхэглэгт тоосонцор (PM2.5, PM10)
+    тус бүрийн дэд индексээс (sub-index) хамгийн ихийг сонгож тооцсон.
+    NO₂-ийн 30 хоногийн таамаглалыг XGBoost загвар (өмнөх өдрийн утга (lag), гулсах дундаж (rolling), олон жилийн сарын дундаж) ашиглан
+    харуул тус бүрээр алхам алхмаар (recursive) гаргасан. Энэ нь чиг хандлагын ойролцоо тооцоо тул бодит
     хэмжилтийн оронд ашиглахгүй байхыг зөвлөж байна.
-    3-аас дээш хоног шинэ дата ирүүлээгүй станцыг "Хуучирсан мэдээлэл" гэж саарал өнгөөр тэмдэглэсэн; тэдгээрийн AQI нь
+    3-аас дээш хоног шинэ өгөгдөл ирүүлээгүй харуулыг "Хуучирсан мэдээлэл" гэж саарал өнгөөр тэмдэглэсэн; тэдгээрийн индекс (AQI) нь
     сүүлд ирсэн өдрийн утга бөгөөд одоогийн байдлыг илэрхийлэхгүй.
-    Станцын байршил: ${DATA.stations.length - nApprox}/${DATA.stations.length} станцын координатыг WAQI (aqicn.org-ийг тэжээдэг сүлжээ)
-    болон Wikipedia-аас баталгаажуулсан бодит утгаар авсан; үлдсэн ${nApprox} станц (тасархай ирмэгтэй) нь тухайн станцын нэртэй
+    Харуулын байршил: ${DATA.stations.length - nApprox}/${DATA.stations.length} харуулын солбицлыг Дэлхийн агаарын чанарын индекс төслийн сан (WAQI, aqicn.org)
+    болон Wikipedia-аас баталгаажуулсан бодит утгаар авсан; үлдсэн ${nApprox} харуул (тасархай ирмэгтэй) нь тухайн харуулын нэртэй
     тохирох хороолол/дүүргийн ТӨВ цэгээр орлуулсан ойролцоо байршил тул газрын зураг дээрх байрлал зарим метр-км хазайж болно.
   `;
 
@@ -114,9 +116,9 @@
       fillOpacity: s.is_stale ? 0.45 : 0.92,
     }).addTo(map);
     marker.bindPopup(
-      `<b>${s.name}</b> (${s.code})<br>AQI: <b>${s.aqi ?? "—"}</b> · ${s.category}<br>` +
-      `NO₂: ${s.no2 ?? "—"} µg/m³<br>Сүүлд ирсэн: ${fmtDate(s.last_reported)}` +
-      (isApprox ? '<br><span style="color:#898781">Байршил ойролцоо (яг координат баталгаажаагүй)</span>' : "") +
+      `<b>${s.name}</b> (${s.code})<br>Агаарын чанарын индекс (AQI): <b>${s.aqi ?? "—"}</b> · ${s.category}<br>` +
+      `Азотын давхар исэл (NO₂): ${s.no2 ?? "—"} µg/m³<br>Ажиглалтын хугацаа: ${fmtDate(s.last_reported)}` +
+      (isApprox ? '<br><span style="color:#898781">Байршил ойролцоо (яг солбицол баталгаажаагүй)</span>' : "") +
       (s.is_stale ? '<br><span style="color:#d03b3b">Удаан хугацаанд мэдээлэл ирээгүй</span>' : "")
     );
     marker.on("click", () => selectStation(s.code));
@@ -163,29 +165,29 @@
       <div class="detail-head">
         <div>
           <h2>${s.name} <span style="color:var(--text-muted); font-weight:500;">(${s.code})</span></h2>
-          <div class="sub">Сүүлд ирсэн мэдээлэл: ${fmtDate(s.last_reported)}
+          <div class="sub">Ажиглалтын хугацаа: ${fmtDate(s.last_reported)}
             ${s.is_stale ? ` · <span style="color:#d03b3b">${s.days_stale} өдөр шинэчлэгдээгүй</span>` : ""}
-            ${s.location_precision === "approx" ? ` · <span title="Станцын нэрээр тохирох хороолол/дүүргийн төвд байрлуулсан ойролцоо цэг">Байршил ойролцоо</span>` : ""}
+            ${s.location_precision === "approx" ? ` · <span title="Харуулын нэрээр тохирох хороолол/дүүргийн төвд байрлуулсан ойролцоо цэг">Байршил ойролцоо</span>` : ""}
           </div>
         </div>
         <div class="detail-aqi">
-          <div class="num" style="color:${s.color}">${s.aqi ?? "—"}</div>
+          <div class="num" style="color:${s.color}" title="Агаарын чанарын индекс (AQI)">${s.aqi ?? "—"}</div>
           <span class="tag" style="background:${s.color}">${s.category}</span>
         </div>
       </div>
       <div class="stat-row">
-        <div class="stat-tile"><div class="v">${s.no2 ?? "—"}</div><div class="k">NO₂ µg/m³</div></div>
-        <div class="stat-tile"><div class="v">${s.pm25 ?? "—"}</div><div class="k">PM2.5 µg/m³</div></div>
-        <div class="stat-tile"><div class="v">${s.pm10 ?? "—"}</div><div class="k">PM10 µg/m³</div></div>
-        <div class="stat-tile"><div class="v">${s.co ?? "—"}</div><div class="k">CO mg/m³</div></div>
-        <div class="stat-tile"><div class="v">${s.so2 ?? "—"}</div><div class="k">SO₂ µg/m³</div></div>
-        <div class="stat-tile"><div class="v">${s.temp ?? "—"}°</div><div class="k">Темп</div></div>
+        <div class="stat-tile"><div class="v">${s.no2 ?? "—"}</div><div class="k">Азотын давхар исэл (NO₂), µg/m³</div></div>
+        <div class="stat-tile"><div class="v">${s.pm25 ?? "—"}</div><div class="k">Нарийн ширхэглэгт тоосонцор (PM2.5), µg/m³</div></div>
+        <div class="stat-tile"><div class="v">${s.pm10 ?? "—"}</div><div class="k">Том ширхэглэгт тоосонцор (PM10), µg/m³</div></div>
+        <div class="stat-tile"><div class="v">${s.co ?? "—"}</div><div class="k">Нүүрстөрөгчийн дутуу исэл (CO), mg/m³</div></div>
+        <div class="stat-tile"><div class="v">${s.so2 ?? "—"}</div><div class="k">Хүхэрлэг хий (SO₂), µg/m³</div></div>
+        ${s.temp != null ? `<div class="stat-tile"><div class="v">${s.temp}°</div><div class="k">Агаарын температур, °C</div></div>` : ""}
       </div>
       <div class="chart-box">
-        <h3>NO₂: түүхэн дата ба 30 хоногийн таамаглал</h3>
+        <h3>${DATA.forecast[code] ? "Азотын давхар исэл (NO₂): өмнөх хэмжилт ба 30 хоногийн таамаглал" : "Азотын давхар исэл (NO₂): 24 цагийн дундаж (таамаглал шинэчлэгдээгүй)"}</h3>
         <div class="chart-legend">
-          <span class="item"><span class="swatch" style="background:var(--series-1)"></span>Бодит (түүхэн)</span>
-          <span class="item"><span class="swatch" style="background:var(--series-2)"></span>Таамаглал (30 хоног)</span>
+          <span class="item"><span class="swatch" style="background:var(--series-1)"></span>Бодит хэмжилт</span>
+          ${DATA.forecast[code] ? `<span class="item"><span class="swatch" style="background:var(--series-2)"></span>Таамаглал (30 хоног)</span>` : ""}
         </div>
         <canvas id="historyChart" height="110"></canvas>
       </div>

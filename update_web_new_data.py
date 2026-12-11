@@ -40,11 +40,13 @@ TITLE_TO_CODE = {
     "Ургах наран": "BG",
     "Яармаг": "UB16",
     "МҮОНРТ": "MNB",
+    "МНТҮ": "MNB",
     "Зурагт": "MNB",
     "Тахилт": "U3",
     "Цахилгаан станц": "IN",
     "Хайлааст": "UB11",
     "5-р буудал": "UB12",
+    "5 буудал": "UB12",
     "Зайсан": "UB13",
 }
 # data.js-д байхгүй шинэ станц (байршил нь ойролцоо)
@@ -66,7 +68,9 @@ POLS = list(HEADER_TO_POL.values())   # нэгж: µg/m³, CO нь mg/m³
 def read_station_file(path: Path):
     xl = pd.read_excel(path, header=None)
     title = str(xl.iloc[1, 0]).strip()
-    code = next((c for k, c in TITLE_TO_CODE.items() if title.startswith(k)), None)
+    # Гарчигт латин/кирилл ижил харагддаг үсэг холилдсон байдаг (жишээ нь "MНTҮ-2")
+    key = title.translate(str.maketrans("MTHABCEKOPX", "МТНАВСЕКОРХ"))
+    code = next((c for k, c in TITLE_TO_CODE.items() if key.startswith(k)), None)
     if code is None:
         return None, title
     # Зарим файлд «нэгдсэн индекс» багана нэмэгдсэн байдаг тул баганыг нэрээр нь олно

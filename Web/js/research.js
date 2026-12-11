@@ -1,4 +1,4 @@
-// research.js — Эрүүл мэндийн зөвлөмж, дипломын «Судалгаа» ба «Загварууд» хэсэг
+// research.js — Эрүүл мэндийн зөвлөмж, дипломын «Судалгаа» ба «Загварын харьцуулалт» хэсэг
 // Дата: window.AQ_DATA (data/data.js), window.RESEARCH (data/research.js)
 
 (function () {
@@ -43,7 +43,7 @@
     const items = HEALTH[cat];
     if (items) {
       document.getElementById("healthHint").textContent =
-        `Хотын дундаж AQI ${AQ.meta.city_avg_aqi} · ${cat}`;
+        `Хотын дундаж агаарын чанарын индекс (AQI) ${AQ.meta.city_avg_aqi} · ${cat}`;
       grid.innerHTML = HEALTH_LABELS.map((label, i) => `
         <div class="health-item" style="--accent:${AQ.meta.city_color}">
           <div><div class="health-k">${label}</div><div class="health-v">${items[i]}</div></div>
@@ -59,15 +59,17 @@
   const kpis = [
     [O.n_stations, "хяналтын харуул"],
     [`${O.date_from.slice(0, 4)}–${O.date_to.slice(0, 4)}`, "хугацаа"],
-    [O.n_station_days.toLocaleString("en-US"), "харуул-өдөр дата"],
+    [O.n_station_days.toLocaleString("en-US"), "харуул-өдрийн өгөгдөл"],
     [T.models.length, "загвар харьцуулсан"],
-    [`${best.mae}`, `${best.name}-ийн MAE, µg/m³`],
+    [`${best.mae}`, `${best.name}-ийн дундаж туйлын алдаа (MAE), µg/m³`],
   ];
   document.getElementById("kpiRow").innerHTML = kpis.map(([n, k]) =>
     `<div class="kpi"><div class="kpi-n">${n}</div><div class="kpi-k">${k}</div></div>`).join("");
 
   if (!window.Chart) return;
   const monthNames = ["1-р", "2-р", "3-р", "4-р", "5-р", "6-р", "7-р", "8-р", "9-р", "10-р", "11-р", "12-р"];
+  // Урт нэрийг тэнхлэг дээр мөр болгон хуваана: "Суурь мэдрэлийн сүлжээ (Baseline NN)"
+  const wrap = (s) => s.split(/ (?!NN\))/);
   const yTitle = (t) => ({ display: true, text: t, color: C.muted });
   const ugTip = { callbacks: { label: (i) => `${i.dataset.label ? i.dataset.label + ": " : ""}${fmt1(i.parsed.y ?? i.parsed.x)} µg/m³` } };
 
@@ -90,12 +92,13 @@
         { label: "Зун", data: O.yearly.summer, borderColor: C.s3, backgroundColor: C.s3, tension: 0, ...partialStyle },
       ],
     },
-    options: { maintainAspectRatio: false, plugins: { tooltip: ugTip }, scales: { y: { beginAtZero: true, title: yTitle("NO₂, µg/m³") } } },
+    options: { maintainAspectRatio: false, plugins: { tooltip: ugTip }, scales: { y: { beginAtZero: true, title: yTitle("Азотын давхар исэл (NO₂), µg/m³") } } },
   });
   const note26 = document.getElementById("yearlyNote2026");
   if (note26 && partialYear) {
-    note26.textContent = `* ${partialYear} он бүтэн биш: зөвхөн ${O.months_2026.join(", ")}-р сарын дата ` +
-      "(3–5 сард цөөн хоног, ихэнх нь 11/01–12/09). Өвлийн утга нь зөвхөн 11–12 сарынх, зуны дата байхгүй. " +
+    note26.textContent = `* ${partialYear} он бүтэн биш: зөвхөн ${O.months_2026.join(", ")}-р сарын өгөгдөл ` +
+      `(3–5 сард цөөн хоног, ихэнх нь 11/01–${AQ.meta.last_data_date.slice(5, 10).replace("-", "/")}). ` +
+      " Өвлийн утга нь зөвхөн 11–12 сарынх, зуны өгөгдөл байхгүй. " +
       "Харуулын бүрэлдэхүүн өөр тул бусад жилтэй шууд харьцуулахгүй байхыг анхаарна уу.";
   }
 
@@ -109,7 +112,7 @@
     },
     options: { maintainAspectRatio: false,
       plugins: { legend: { display: false }, tooltip: ugTip },
-      scales: { y: { beginAtZero: true, title: yTitle("NO₂, µg/m³") }, x: { grid: { display: false } } },
+      scales: { y: { beginAtZero: true, title: yTitle("Азотын давхар исэл (NO₂), µg/m³") }, x: { grid: { display: false } } },
     },
   });
 
@@ -123,7 +126,7 @@
     },
     options: { maintainAspectRatio: false,
       plugins: { legend: { display: false }, tooltip: ugTip },
-      scales: { y: { min: 14, title: yTitle("Validation MAE") }, x: { grid: { display: false } } },
+      scales: { y: { min: 14, title: yTitle("Баталгаажуулалтын алдаа (Validation MAE)") }, x: { grid: { display: false } } },
     },
   });
 
@@ -131,12 +134,12 @@
   new Chart(document.getElementById("chFe"), {
     type: "bar",
     data: {
-      labels: T.fe_steps.map((s) => [s[0], `${s[1]} feature`]),
+      labels: T.fe_steps.map((s) => [...s[0].split("\n"), `${s[1]} шинж чанар`]),
       datasets: [{ data: T.fe_steps.map((s) => s[2]), backgroundColor: T.fe_steps.map((_, i) => (i === 0 ? C.grid : C.s1)), borderRadius: 4 }],
     },
     options: { maintainAspectRatio: false,
       plugins: { legend: { display: false }, tooltip: ugTip },
-      scales: { y: { beginAtZero: true, title: yTitle("MAE, µg/m³") }, x: { grid: { display: false } } },
+      scales: { y: { beginAtZero: true, title: yTitle("Алдаа (MAE), µg/m³") }, x: { ticks: { maxRotation: 0, autoSkip: false, font: { size: 11 } }, grid: { display: false } } },
     },
   });
 
@@ -144,15 +147,15 @@
   new Chart(document.getElementById("chModels"), {
     type: "bar",
     data: {
-      labels: T.models.map((m) => m.name),
+      labels: T.models.map((m) => wrap(m.name)),
       datasets: [
-        { label: "MAE", data: T.models.map((m) => m.mae), backgroundColor: C.s1, borderRadius: 4 },
-        { label: "RMSE", data: T.models.map((m) => m.rmse), backgroundColor: C.s2, borderRadius: 4 },
+        { label: "Дундаж туйлын алдаа (MAE)", data: T.models.map((m) => m.mae), backgroundColor: C.s1, borderRadius: 4 },
+        { label: "Дундаж квадрат алдааны язгуур (RMSE)", data: T.models.map((m) => m.rmse), backgroundColor: C.s2, borderRadius: 4 },
       ],
     },
     options: { maintainAspectRatio: false,
       plugins: { tooltip: ugTip },
-      scales: { y: { beginAtZero: true, title: yTitle("µg/m³") }, x: { grid: { display: false } } },
+      scales: { y: { beginAtZero: true, title: yTitle("Алдаа, µg/m³") }, x: { ticks: { maxRotation: 0, autoSkip: false, font: { size: 11 } }, grid: { display: false } } },
     },
   });
 
@@ -160,13 +163,13 @@
   new Chart(document.getElementById("chImportance"), {
     type: "bar",
     data: {
-      labels: T.importance.map((f) => `${f[0]} · ${f[2]}`),
+      labels: T.importance.map((f) => `${f[2]} (${f[0]})`),
       datasets: [{ data: T.importance.map((f) => f[1]), backgroundColor: C.s1, borderRadius: 4 }],
     },
     options: { maintainAspectRatio: false,
       indexAxis: "y",
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: (i) => `Importance: ${i.parsed.x}` } } },
-      scales: { x: { beginAtZero: true, title: yTitle("Importance") }, y: { grid: { display: false } } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: (i) => `Ач холбогдол (Importance): ${i.parsed.x}` } } },
+      scales: { x: { beginAtZero: true, title: yTitle("Ач холбогдол (Importance)") }, y: { ticks: { autoSkip: false, font: { size: 11 } }, grid: { display: false } } },
     },
   });
 
@@ -177,19 +180,19 @@
     data: {
       labels: S.dates.map((d) => d.slice(5).replace("-", "/")),
       datasets: [
-        { label: "Бодит", data: S.actual, borderColor: C.text, backgroundColor: C.text, borderWidth: 2.5, pointRadius: 2, tension: 0 },
+        { label: "Бодит хэмжилт", data: S.actual, borderColor: C.text, backgroundColor: C.text, borderWidth: 2.5, pointRadius: 2, tension: 0 },
         { label: "XGBoost", data: S["XGBoost"], borderColor: C.s1, backgroundColor: C.s1, borderWidth: 2, pointRadius: 0, tension: 0 },
-        { label: "Сайжруулсан NN", data: S["Сайжруулсан NN"], borderColor: C.s2, backgroundColor: C.s2, borderWidth: 2, pointRadius: 0, tension: 0, borderDash: [5, 4] },
+        { label: "Сайжруулсан мэдрэлийн сүлжээ (NN)", data: S["Сайжруулсан NN"], borderColor: C.s2, backgroundColor: C.s2, borderWidth: 2, pointRadius: 0, tension: 0, borderDash: [5, 4] },
       ],
     },
     options: { maintainAspectRatio: false,
       interaction: { mode: "index", intersect: false },
       plugins: { tooltip: ugTip },
-      scales: { y: { beginAtZero: true, title: yTitle("NO₂, µg/m³") }, x: { ticks: { maxTicksLimit: 12, autoSkip: true } } },
+      scales: { y: { beginAtZero: true, title: yTitle("Азотын давхар исэл (NO₂), µg/m³") }, x: { ticks: { maxTicksLimit: 12, autoSkip: true } } },
     },
   });
 
-  // Загваруудын бүтэц
+  // Загварын бүтэц
   const arch = T.architecture;
   document.getElementById("archTable").innerHTML =
     `<thead><tr><th></th>${arch.cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead>` +

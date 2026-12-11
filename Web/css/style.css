@@ -151,7 +151,7 @@ p { margin: 0; }
 .detail-aqi .num { font-size: 30px; font-weight: 750; font-variant-numeric: tabular-nums; }
 .detail-aqi .tag { font-size: 12px; font-weight: 650; padding: 3px 10px; border-radius: 999px; color: #fff; }
 
-.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 10px; margin: 18px 0 4px; }
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 18px 0 4px; }
 .stat-tile { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
 .stat-tile .v { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .stat-tile .k { font-size: 10.5px; color: var(--text-muted); letter-spacing: 0.02em; margin-top: 2px; }
@@ -192,6 +192,7 @@ body { padding: 0 0 64px; }
   padding: 6px 12px; border-radius: 999px;
 }
 .navlinks a:hover { background: var(--surface-2); color: var(--text-primary); }
+@media (max-width: 560px) { .navlinks { gap: 0; } .navlinks a { font-size: 12.5px; padding: 6px 7px; } }
 #now .topbar { justify-content: flex-end; padding-top: 14px; }
 
 .block { margin-top: 48px; }
